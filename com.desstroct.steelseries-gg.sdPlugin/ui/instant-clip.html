@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Instant Clip Settings</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 12px;
+            color: #d4d4d4;
+            background-color: #2d2d30;
+        }
+
+        .sdpi-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .sdpi-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        label {
+            font-weight: 500;
+            font-size: 11px;
+            color: #9d9d9d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select, input {
+            background-color: #3c3c3c;
+            color: #d4d4d4;
+            border: 1px solid #464646;
+            border-radius: 4px;
+            padding: 8px;
+            font-size: 12px;
+            outline: none;
+        }
+
+        select:hover, input:hover {
+            border-color: #007acc;
+        }
+
+        select:focus, input:focus {
+            border-color: #007acc;
+            background-color: #454545;
+        }
+
+        .info {
+            background-color: #1e1e1e;
+            border-left: 3px solid #007acc;
+            padding: 10px;
+            margin-top: 8px;
+            font-size: 11px;
+            color: #9d9d9d;
+            line-height: 1.4;
+        }
+
+        option {
+            background-color: #3c3c3c;
+            color: #d4d4d4;
+        }
+    </style>
+</head>
+<body>
+    <div class="sdpi-wrapper">
+        <div class="sdpi-item">
+            <label for="clipType">Clip Type</label>
+            <select id="clipType">
+                <option value="instant">Instant Clip (Auto-save)</option>
+                <option value="marker">Timeline Marker</option>
+            </select>
+        </div>
+
+        <div class="sdpi-item">
+            <label for="eventName">Event Name</label>
+            <input type="text" id="eventName" placeholder="StreamDeck_Clip" maxlength="50">
+        </div>
+
+        <div class="sdpi-item" id="iconGroup" style="display: none;">
+            <label for="iconId">Marker Icon</label>
+            <select id="iconId">
+                <option value="STAR">⭐ Star</option>
+                <option value="KILL">💀 Kill</option>
+                <option value="DEATH">☠️ Death</option>
+                <option value="HEADSHOT">🎯 Headshot</option>
+                <option value="WIN">🏆 Win</option>
+                <option value="DEFAULT">📌 Default</option>
+            </select>
+        </div>
+
+        <div class="sdpi-item">
+            <label for="gameName">Game Name (Optional)</label>
+            <input type="text" id="gameName" placeholder="STREAMDECK" maxlength="50">
+        </div>
+
+        <div class="info">
+            📹 <strong>Instant Clip:</strong> Saves the last moments as a video clip automatically.
+            <br><br>
+            ⭐ <strong>Timeline Marker:</strong> Adds a marker to your recording timeline for easy highlight finding.
+        </div>
+    </div>
+
+    <script>
+        let settings = {};
+
+        const websocket = new WebSocket('ws://127.0.0.1:23654');
+
+        websocket.onopen = () => {
+            const json = {
+                event: 'registerPropertyInspector',
+                uuid: getUUID()
+            };
+            websocket.send(JSON.stringify(json));
+        };
+
+        websocket.onmessage = (evt) => {
+            const jsonObj = JSON.parse(evt.data);
+            const event = jsonObj.event;
+            
+            if (event === 'sendToPropertyInspector') {
+                settings = jsonObj.payload;
+                loadSettings();
+            } else if (event === 'didReceiveSettings') {
+                settings = jsonObj.payload.settings;
+                loadSettings();
+            }
+        };
+
+        function getUUID() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('propertyInspectorUUID');
+        }
+
+        function loadSettings() {
+            document.getElementById('clipType').value = settings.clipType || 'instant';
+            document.getElementById('eventName').value = settings.eventName || 'StreamDeck_Clip';
+            document.getElementById('iconId').value = settings.iconId || 'STAR';
+            document.getElementById('gameName').value = settings.gameName || '';
+            
+            updateUI();
+        }
+
+        function updateUI() {
+            const clipType = document.getElementById('clipType').value;
+            const iconGroup = document.getElementById('iconGroup');
+            iconGroup.style.display = clipType === 'marker' ? 'flex' : 'none';
+        }
+
+        function saveSettings() {
+            settings.clipType = document.getElementById('clipType').value;
+            settings.eventName = document.getElementById('eventName').value;
+            settings.iconId = document.getElementById('iconId').value;
+            settings.gameName = document.getElementById('gameName').value;
+
+            const json = {
+                event: 'setSettings',
+                context: getUUID(),
+                payload: settings
+            };
+            websocket.send(JSON.stringify(json));
+        }
+
+        document.getElementById('clipType').addEventListener('change', () => {
+            updateUI();
+            saveSettings();
+        });
+        document.getElementById('eventName').addEventListener('input', saveSettings);
+        document.getElementById('iconId').addEventListener('change', saveSettings);
+        document.getElementById('gameName').addEventListener('input', saveSettings);
+    </script>
+</body>
+</html>

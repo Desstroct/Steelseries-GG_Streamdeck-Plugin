@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Mode Toggle Settings</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 12px;
+            color: #d4d4d4;
+            background-color: #2d2d30;
+        }
+
+        .sdpi-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .sdpi-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        label {
+            font-weight: 500;
+            font-size: 11px;
+            color: #9d9d9d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select {
+            background-color: #3c3c3c;
+            color: #d4d4d4;
+            border: 1px solid #464646;
+            border-radius: 4px;
+            padding: 8px;
+            font-size: 12px;
+            outline: none;
+        }
+
+        select:hover {
+            border-color: #007acc;
+        }
+
+        select:focus {
+            border-color: #007acc;
+            background-color: #454545;
+        }
+
+        .info {
+            background-color: #1e1e1e;
+            border-left: 3px solid #007acc;
+            padding: 10px;
+            margin-top: 8px;
+            font-size: 11px;
+            color: #9d9d9d;
+            line-height: 1.4;
+        }
+
+        .mode-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .mode-card {
+            background-color: #1e1e1e;
+            border-radius: 4px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid transparent;
+        }
+
+        .mode-card.classic {
+            border-color: #4CAF50;
+        }
+
+        .mode-card.stream {
+            border-color: #FF6B6B;
+        }
+
+        .mode-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .mode-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #d4d4d4;
+        }
+
+        .mode-desc {
+            font-size: 10px;
+            color: #9d9d9d;
+            margin-top: 4px;
+            line-height: 1.3;
+        }
+
+        option {
+            background-color: #3c3c3c;
+            color: #d4d4d4;
+        }
+    </style>
+</head>
+<body>
+    <div class="sdpi-wrapper">
+        <div class="sdpi-item">
+            <label for="targetMode">Button Action</label>
+            <select id="targetMode">
+                <option value="toggle">Toggle between Classic ↔ Streamer</option>
+                <option value="classic">Always set to Classic Mode</option>
+                <option value="stream">Always set to Streamer Mode</option>
+            </select>
+        </div>
+
+        <div class="mode-cards">
+            <div class="mode-card classic">
+                <div class="mode-icon">🎮</div>
+                <div class="mode-label">CLASSIC</div>
+                <div class="mode-desc">Standard audio mixing</div>
+            </div>
+            <div class="mode-card stream">
+                <div class="mode-icon">📡</div>
+                <div class="mode-label">STREAMER</div>
+                <div class="mode-desc">Separate streaming & monitoring</div>
+            </div>
+        </div>
+
+        <div class="info">
+            💡 <strong>Classic Mode:</strong> Single audio output for all channels.
+            <br><br>
+            <strong>Streamer Mode:</strong> Separate control for what you hear (monitoring) and what your stream hears (streaming).
+        </div>
+    </div>
+
+    <script>
+        let settings = {};
+
+        const websocket = new WebSocket('ws://127.0.0.1:23654');
+
+        websocket.onopen = () => {
+            const json = {
+                event: 'registerPropertyInspector',
+                uuid: getUUID()
+            };
+            websocket.send(JSON.stringify(json));
+        };
+
+        websocket.onmessage = (evt) => {
+            const jsonObj = JSON.parse(evt.data);
+            const event = jsonObj.event;
+            
+            if (event === 'sendToPropertyInspector') {
+                settings = jsonObj.payload;
+                loadSettings();
+            } else if (event === 'didReceiveSettings') {
+                settings = jsonObj.payload.settings;
+                loadSettings();
+            }
+        };
+
+        function getUUID() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('propertyInspectorUUID');
+        }
+
+        function loadSettings() {
+            document.getElementById('targetMode').value = settings.targetMode || 'toggle';
+        }
+
+        function saveSettings() {
+            settings.targetMode = document.getElementById('targetMode').value;
+
+            const json = {
+                event: 'setSettings',
+                context: getUUID(),
+                payload: settings
+            };
+            websocket.send(JSON.stringify(json));
+        }
+
+        document.getElementById('targetMode').addEventListener('change', saveSettings);
+    </script>
+</body>
+</html>

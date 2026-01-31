@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>ChatMix Control Settings</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 12px;
+            color: #d4d4d4;
+            background-color: #2d2d30;
+        }
+
+        .sdpi-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .sdpi-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        label {
+            font-weight: 500;
+            font-size: 11px;
+            color: #9d9d9d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select, input[type="number"] {
+            background-color: #3c3c3c;
+            color: #d4d4d4;
+            border: 1px solid #464646;
+            border-radius: 4px;
+            padding: 8px;
+            font-size: 12px;
+            outline: none;
+        }
+
+        select:hover, input[type="number"]:hover {
+            border-color: #007acc;
+        }
+
+        select:focus, input[type="number"]:focus {
+            border-color: #007acc;
+            background-color: #454545;
+        }
+
+        .info {
+            background-color: #1e1e1e;
+            border-left: 3px solid #007acc;
+            padding: 10px;
+            margin-top: 8px;
+            font-size: 11px;
+            color: #9d9d9d;
+            line-height: 1.4;
+        }
+
+        .info-highlight {
+            background-color: #1e3a1e;
+            border-left: 3px solid #4CAF50;
+            padding: 10px;
+            margin-top: 8px;
+            font-size: 11px;
+            color: #a5d6a7;
+            line-height: 1.4;
+        }
+
+        option {
+            background-color: #3c3c3c;
+            color: #d4d4d4;
+        }
+
+        .visual-demo {
+            background-color: #1e1e1e;
+            border-radius: 4px;
+            padding: 15px;
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .balance-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .bar-label {
+            font-size: 10px;
+            color: #9d9d9d;
+            min-width: 40px;
+        }
+
+        .bar-container {
+            flex: 1;
+            height: 20px;
+            background: linear-gradient(to right, #FF6B6B 0%, #4ECDC4 50%, #95E1D3 100%);
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .bar-indicator {
+            position: absolute;
+            width: 3px;
+            height: 100%;
+            background-color: white;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+    </style>
+</head>
+<body>
+    <div class="sdpi-wrapper">
+        <div class="sdpi-item">
+            <label for="buttonAction">Button Press Action</label>
+            <select id="buttonAction">
+                <option value="center">Reset to Center (Balanced)</option>
+                <option value="fullGame">Full Game Audio</option>
+                <option value="fullChat">Full Chat Audio</option>
+            </select>
+        </div>
+
+        <div class="sdpi-item">
+            <label for="step">Dial Rotation Step</label>
+            <select id="step">
+                <option value="0.05">Fine (5%)</option>
+                <option value="0.1">Normal (10%)</option>
+                <option value="0.15">Coarse (15%)</option>
+                <option value="0.2">Very Coarse (20%)</option>
+            </select>
+        </div>
+
+        <div class="visual-demo">
+            <div style="font-size: 24px; margin-bottom: 10px;">⚖️</div>
+            <div style="font-size: 11px; color: #9d9d9d; margin-bottom: 10px;">ChatMix Balance</div>
+            <div class="balance-bar">
+                <div class="bar-label">💬 Chat</div>
+                <div class="bar-container">
+                    <div class="bar-indicator"></div>
+                </div>
+                <div class="bar-label">Game 🎮</div>
+            </div>
+        </div>
+
+        <div class="info-highlight">
+            🎚️ <strong>Encoder/Dial Support:</strong> Rotate to adjust Game/Chat balance. Press to reset to center.
+        </div>
+
+        <div class="info">
+            💡 <strong>Regular Button:</strong> Press to execute the selected action above.
+            <br><br>
+            <strong>Balance:</strong> -100% = All Chat | 0% = Balanced | +100% = All Game
+        </div>
+    </div>
+
+    <script>
+        let settings = {};
+
+        const websocket = new WebSocket('ws://127.0.0.1:23654');
+
+        websocket.onopen = () => {
+            const json = {
+                event: 'registerPropertyInspector',
+                uuid: getUUID()
+            };
+            websocket.send(JSON.stringify(json));
+        };
+
+        websocket.onmessage = (evt) => {
+            const jsonObj = JSON.parse(evt.data);
+            const event = jsonObj.event;
+            
+            if (event === 'sendToPropertyInspector') {
+                settings = jsonObj.payload;
+                loadSettings();
+            } else if (event === 'didReceiveSettings') {
+                settings = jsonObj.payload.settings;
+                loadSettings();
+            }
+        };
+
+        function getUUID() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('propertyInspectorUUID');
+        }
+
+        function loadSettings() {
+            document.getElementById('buttonAction').value = settings.buttonAction || 'center';
+            document.getElementById('step').value = settings.step || 0.1;
+        }
+
+        function saveSettings() {
+            settings.buttonAction = document.getElementById('buttonAction').value;
+            settings.step = parseFloat(document.getElementById('step').value);
+
+            const json = {
+                event: 'setSettings',
+                context: getUUID(),
+                payload: settings
+            };
+            websocket.send(JSON.stringify(json));
+        }
+
+        document.getElementById('buttonAction').addEventListener('change', saveSettings);
+        document.getElementById('step').addEventListener('change', saveSettings);
+    </script>
+</body>
+</html>

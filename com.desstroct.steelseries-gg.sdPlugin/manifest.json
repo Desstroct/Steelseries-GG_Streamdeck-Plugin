@@ -1,0 +1,153 @@
+{
+  "Name": "Steelseries GG",
+  "Version": "0.1.0.0",
+  "Author": "Desstroct",
+  "Actions": [
+    {
+      "Name": "Counter",
+      "UUID": "com.desstroct.steelseries-gg.increment",
+      "Icon": "imgs/actions/counter/icon",
+      "Tooltip": "Displays a count, which increments by one on press.",
+      "PropertyInspectorPath": "ui/increment-counter.html",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/actions/counter/key",
+          "TitleAlignment": "middle"
+        }
+      ]
+    },
+    {
+      "Name": "Volume Control",
+      "UUID": "com.desstroct.steelseries-gg.volume",
+      "Icon": "imgs/actions/counter/icon",
+      "Tooltip": "Increase or decrease volume for a Sonar channel",
+      "Controllers": ["Keypad", "Encoder"],
+      "States": [
+        {
+          "Image": "imgs/actions/counter/key",
+          "TitleAlignment": "middle"
+        }
+      ],
+      "PropertyInspectorPath": "ui/volume-control.html",
+      "Encoder": {
+        "TriggerDescription": {
+          "Rotate": "Adjust volume",
+          "Touch": "Show current volume",
+          "Push": "Mute/Unmute"
+        },
+        "layout": "$X1"
+      }
+    },
+    {
+      "Name": "Mute Toggle",
+      "Tooltip": "Mute or unmute a Sonar channel",
+      "UUID": "com.desstroct.steelseries-gg.mute",
+      "States": [
+        {
+          "TitleAlignment": "middle",
+          "Image": "imgs/actions/counter/key"
+        },
+        {
+          "TitleAlignment": "middle",
+          "Image": "imgs/actions/counter/key"
+        }
+      ],
+      "Controllers": ["Keypad"],
+      "Icon": "imgs/actions/counter/icon",
+      "PropertyInspectorPath": "ui/mute-toggle.html"
+    },
+    {
+      "Controllers": ["Keypad", "Encoder"],
+      "UUID": "com.desstroct.steelseries-gg.chatmix",
+      "PropertyInspectorPath": "ui/chatmix-control.html",
+      "Encoder": {
+        "TriggerDescription": {
+          "Rotate": "Adjust ChatMix balance",
+          "Touch": "Show current balance",
+          "Push": "Reset to center"
+        },
+        "layout": "$X1"
+      },
+      "Icon": "imgs/actions/counter/icon",
+      "Name": "ChatMix Control",
+      "Tooltip": "Control Game/Chat audio balance (ChatMix)",
+      "States": [
+        {
+          "TitleAlignment": "middle",
+          "Image": "imgs/actions/counter/key"
+        }
+      ]
+    },
+    {
+      "PropertyInspectorPath": "ui/mode-toggle.html",
+      "Name": "Mode Toggle",
+      "Tooltip": "Toggle between Classic and Streamer modes",
+      "UUID": "com.desstroct.steelseries-gg.mode-toggle",
+      "States": [
+        {
+          "TitleAlignment": "middle",
+          "Image": "imgs/actions/counter/key"
+        },
+        {
+          "TitleAlignment": "middle",
+          "Image": "imgs/actions/counter/key"
+        }
+      ],
+      "Controllers": ["Keypad"],
+      "Icon": "imgs/actions/counter/icon"
+    },
+    {
+      "Name": "Config Switcher",
+      "UUID": "com.desstroct.steelseries-gg.config-switcher",
+      "Icon": "imgs/actions/counter/icon",
+      "Tooltip": "Switch between Sonar audio configurations",
+      "PropertyInspectorPath": "ui/config-switcher.html",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/actions/counter/key",
+          "TitleAlignment": "middle"
+        }
+      ]
+    },
+    {
+      "Name": "Instant Clip",
+      "UUID": "com.desstroct.steelseries-gg.instant-clip",
+      "Icon": "imgs/actions/counter/icon",
+      "Tooltip": "Capture a clip or add timeline marker with Steelseries Moments",
+      "PropertyInspectorPath": "ui/instant-clip.html",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/actions/counter/key",
+          "TitleAlignment": "middle"
+        }
+      ]
+    }
+  ],
+  "Category": "Steelseries GG",
+  "CategoryIcon": "imgs/plugin/category-icon",
+  "CodePath": "bin/plugin.js",
+  "Description": "Control Steelseries GG",
+  "Icon": "imgs/plugin/marketplace",
+  "SDKVersion": 3,
+  "Software": {
+    "MinimumVersion": "6.9"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "12"
+    },
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "20",
+    "Debug": "enabled"
+  },
+  "UUID": "com.desstroct.steelseries-gg"
+}
